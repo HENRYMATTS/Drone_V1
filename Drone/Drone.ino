@@ -1,7 +1,7 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <WebSocketsServer.h>
-
+#include <ESPmDNS.h>
 #include "Config.h"
 #include "FlightController.h"
 #include "ImuMpu6050.h"
@@ -51,6 +51,12 @@ static void connectWiFiWithFallback() {
     if (WiFi.status() == WL_CONNECTED) {
         Serial.printf("\nSTA connected. IP: %s\n",
                       WiFi.localIP().toString().c_str());
+        if (MDNS.begin("drone")) {
+            MDNS.addService("http", "tcp", 80);
+            Serial.println("mDNS: http://drone.local/");
+        } else {
+            Serial.println("mDNS: failed to start");
+        }
         return;
     }
 
@@ -59,6 +65,7 @@ static void connectWiFiWithFallback() {
     WiFi.softAP(AP_SSID, AP_PASS);
     Serial.printf("AP started. SSID: %s  IP: %s\n",
                   AP_SSID, WiFi.softAPIP().toString().c_str());
+    Serial.println("AP mode: open http://192.168.4.1/ in your browser");
 }
 
 

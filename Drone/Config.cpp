@@ -1,6 +1,6 @@
 #include "Config.h"
 
-static const char* const DEF_WIFI_SSID = "MTN_Mifi 579F";
+static const char* const DEF_WIFI_SSID = "MTN_MiFi 579F";
 static const char* const DEF_WIFI_PASS = "68117AD";
 static const int DEF_MOTOR_FL = 2;
 static const int DEF_MOTOR_FR = 4;
