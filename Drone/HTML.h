@@ -1087,10 +1087,10 @@ input[type="range"] {
 .hud-rssi.warn .bar                  { background: #ff8c22; }
 .hud-rssi.warn .bar:nth-child(2),
 .hud-rssi.warn .bar:nth-child(3)     { opacity: 0.25; }
-/* 0 bars lit = bad */
+/* 1 bar red = bad */
 .hud-rssi.bad  .bar                  { background: #e83838; }
-.hud-rssi.bad  .bar                  { opacity: 0.25; }
-
+.hud-rssi.bad  .bar:nth-child(2),
+.hud-rssi.bad  .bar:nth-child(3)     { opacity: 0.25; }
 .hud-label {
   color: #7fd4ff;
   font-weight: 800;
@@ -1176,7 +1176,7 @@ input[type="range"] {
     <div id="videoPanel" class="video-box">
       <img id="fpvImg" alt="FPV stream">
       <span class="placeholder" id="fpvPlaceholder">FPV</span>
-      <div id="hud_rssi" class="hud-rssi good" title="Signal">
+      <div id="hud_rssi" class="hud-rssi warn" title="Signal — waiting for telemetry">
         <span class="bar"></span>
         <span class="bar"></span>
         <span class="bar"></span>
@@ -1629,14 +1629,24 @@ function connectWS() {
     }
   };
 
-  ws.onclose = () => {
-    updateWsBadge(false);
-    if (!reconnectTimer) reconnectTimer = setTimeout(connectWS, 1000);
-  };
+ws.onclose = () => {
+  updateWsBadge(false);
+  const el = document.getElementById("hud_rssi");
+  if (el) {
+    el.className = "hud-rssi warn";
+    el.title = "Signal — WS offline";
+  }
+  if (!reconnectTimer) reconnectTimer = setTimeout(connectWS, 1000);
+};
 
-  ws.onerror = () => {
-    updateWsBadge(false);
-    try { ws.close(); } catch (e) {}
+ws.onerror = () => {
+  updateWsBadge(false);
+  const el = document.getElementById("hud_rssi");
+  if (el) {
+    el.className = "hud-rssi warn";
+    el.title = "Signal — WS error";
+  }
+  try { ws.close(); } catch (e) {}
   };
 
   ws.onmessage = function(e) {
