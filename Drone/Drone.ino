@@ -160,7 +160,7 @@ static void commTask(void* /*param*/) {
 
 
 void setup() {
-    Serial.begin(115200);
+    // Serial.begin(115200);
     delay(300);
     Serial.println("\n── Drone booting ──");   
     loadSettingsFromNvs(config);
